@@ -69,6 +69,9 @@ jobs:
           verify-auth: 'true'
 
       - uses: Alfresco/alfresco-build-tools/.github/actions/validate-maven-versions@166e610d3eebb2a561d6daba97cd58d98ef2db14 # v8.13.0
+        with:
+          maven-username: ${{ secrets.NEXUS_USERNAME_READ_ONLY }}
+          maven-password: ${{ secrets.NEXUS_PASSWORD_READ_ONLY }}
 
       - name: Save maven cache
         uses: actions/cache/save@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4.2.0

@@ -83,6 +83,13 @@
         <enabled>false</enabled>
       </snapshots>
     </repository>
+    <repository>
+      <id>hylandsoftware-releases</id>
+      <url>https://artifacts.alfresco.com/nexus/content/repositories/hylandsoftware-releases/</url>
+      <snapshots>
+        <enabled>false</enabled>
+      </snapshots>
+    </repository>
   </repositories>
   <pluginRepositories>
     <pluginRepository>
