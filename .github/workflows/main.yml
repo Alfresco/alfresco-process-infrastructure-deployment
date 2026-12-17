@@ -50,6 +50,9 @@ jobs:
   validate:
     needs: pre-checks
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/cache/restore@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4.2.0
@@ -59,10 +62,16 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-maven-validate-
 
+      - name: Authenticate with Cloudsmith
+        uses: Alfresco/alfresco-build-tools/.github/actions/cloudsmith-auth@16298278308f674c76542d61658da190e975e31c # v19.16.0
+        with:
+          oidc-namespace: ${{ vars.CLOUDSMITH_NAMESPACE }}
+          verify-auth: 'true'
+
       - uses: Alfresco/alfresco-build-tools/.github/actions/validate-maven-versions@166e610d3eebb2a561d6daba97cd58d98ef2db14 # v8.13.0
         with:
-          maven-username: ${{ secrets.NEXUS_USERNAME }}
-          maven-password: ${{ secrets.NEXUS_PASSWORD }}
+          maven-username: ''
+          maven-password: ''
 
       - name: Save maven cache
         uses: actions/cache/save@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4.2.0

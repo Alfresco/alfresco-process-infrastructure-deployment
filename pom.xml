@@ -59,15 +59,14 @@
       </snapshots>
     </repository>
     <repository>
-      <id>alfresco-internal</id>
-      <url>https://artifacts.alfresco.com/nexus/content/groups/internal</url>
+      <id>cloudsmith-automate-releases</id>
+      <url>https://dl.cloudsmith.io/basic/hyland/alfresco-automate-releases/maven/</url>
       <releases>
         <enabled>true</enabled>
         <updatePolicy>never</updatePolicy>
       </releases>
       <snapshots>
-        <enabled>true</enabled>
-        <updatePolicy>always</updatePolicy>
+        <enabled>false</enabled>
       </snapshots>
     </repository>
   </repositories>
