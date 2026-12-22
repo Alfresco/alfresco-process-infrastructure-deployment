@@ -20,47 +20,46 @@ while ! curl --fail -s -o /dev/null "${REPOSITORY_URL}/api/-default-/public/alfr
 done
 echo "connection OK"
 
+# POST a JSON body to the ACS public API. A 409 (the item exists already) is not an error.
+acs_post() {
+  local DESCRIPTION="$1" API_PATH="$2" BODY="$3"
+  echo "${DESCRIPTION}"
+
+  local response_code
+  response_code=$(curl -s --output /dev/null --write-out "%{http_code}" -X POST \
+    --header 'Content-Type: application/json' --header 'Accept: application/json' \
+    --user "${REPOSITORY_ADMIN_USER}:${REPOSITORY_ADMIN_PASSWORD}" \
+    -d "${BODY}" "${REPOSITORY_URL}/api/-default-/public/alfresco/versions/1/${API_PATH}") || true
+
+  case "${response_code}" in
+    200|201) ;;
+    409) echo "already exists, skipping" ;;
+    *) echo "failed: ${DESCRIPTION}. HTTP status code: ${response_code}"; exit 1 ;;
+  esac
+
+  echo
+}
+
 create_user() {
   local ACS_USER="$1"
   local ACS_EMAIL="${2:-${ACS_USER}@example.com}"
   local ACS_PASSWORD="${3:-password}"
-  echo "create user ${ACS_USER}"
 
-  local response_code
-  response_code=$(curl --write-out "%{http_code}" --output /dev/null --fail -X POST \
-    --header 'Content-Type: application/json' --header 'Accept: application/json' \
-    --user "${REPOSITORY_ADMIN_USER}:${REPOSITORY_ADMIN_PASSWORD}" \
-    -d "{
+  acs_post "create user ${ACS_USER}" "people" "{
     \"id\": \"${ACS_USER}\",
     \"firstName\": \"${ACS_USER}\",
     \"lastName\": \"User\",
     \"email\": \"${ACS_EMAIL}\",
     \"password\": \"${ACS_PASSWORD}\"
-  }" "${REPOSITORY_URL}/api/-default-/public/alfresco/versions/1/people")
-
-  if [ "$response_code" -eq 409 ]; then
-    echo "User ${ACS_USER} already exists. Skipping creation."
-  elif [ "$response_code" -ne 201 ]; then
-    echo "Failed to create user ${ACS_USER}. HTTP Status Code: $response_code"
-    exit 1
-  fi
-
-  echo
+  }"
 }
 
 create_group() {
-  local ACS_GROUP="$1";
-  echo "create group ${ACS_GROUP}"
+  local ACS_GROUP="$1"
 
-  curl --fail -X POST \
-    --header 'Content-Type: application/json' --header 'Accept: application/json' \
-    --user "${REPOSITORY_ADMIN_USER}:${REPOSITORY_ADMIN_PASSWORD}" \
-    -d "{
+  acs_post "create group ${ACS_GROUP}" "groups" "{
     \"id\": \"GROUP_${ACS_GROUP}\"
-  }" "${REPOSITORY_URL}/api/-default-/public/alfresco/versions/1/groups" \
-  || { echo "cannot create group ${ACS_GROUP}"; exit 1; }
-
-  echo
+  }"
 }
 
 generate_alfpwd() {
@@ -69,17 +68,10 @@ generate_alfpwd() {
 }
 
 add_user_to_group() {
-  local ACS_USER="$1" ACS_GROUP="$2";
-  echo "add user ${ACS_USER} to group ${ACS_GROUP}"
+  local ACS_USER="$1" ACS_GROUP="$2"
 
-  curl --fail -X POST \
-    --header 'Content-Type: application/json' --header 'Accept: application/json' \
-    --user "${REPOSITORY_ADMIN_USER}:${REPOSITORY_ADMIN_PASSWORD}" \
-    -d "{
+  acs_post "add user ${ACS_USER} to group ${ACS_GROUP}" "groups/GROUP_${ACS_GROUP}/members" "{
     \"id\": \"${ACS_USER}\",
     \"memberType\": \"PERSON\"
-  }" "${REPOSITORY_URL}/api/-default-/public/alfresco/versions/1/groups/GROUP_${ACS_GROUP}/members" \
-  || { echo "cannot add user ${ACS_USER} to group ${ACS_GROUP}"; exit 1; }
-
-  echo
+  }"
 }
